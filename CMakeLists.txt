@@ -13,8 +13,16 @@ FetchContent_Declare(
 # Clone terminal_ctrl puis ajoute son CMakeLists.txt au projet
 FetchContent_MakeAvailable(terminal_ctrl)
 
-add_executable(snake src/main.cpp)
+add_executable(snake 
+src/main.cpp
+src/Grid.cpp
+src/Snake.cpp
+src/Position.cpp
+)
 target_compile_features(snake PRIVATE cxx_std_20)
 
 # terminal_ctrl
 target_link_libraries(snake PRIVATE terminal_ctrl)
+
+# le dossier contenant les fichiers d'en-tête pour l'executable
+target_include_directories(snake PUBLIC "src/")

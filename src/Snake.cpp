@@ -1,0 +1,84 @@
+#include <vector>
+#include "Snake.hpp"
+
+Snake::Snake(Position pos, unsigned int size)
+  : body {pos}
+{
+  for (int i {1}; i < size; ++i)
+  {
+    Position new_pos {pos.x, pos.y + i};
+    body.push_back(new_pos);
+  }
+}
+
+Position const& Snake::getHead() {
+  return body[0];
+}
+
+std::vector<Position> const& Snake::getBody()
+{
+  return body;
+}
+
+unsigned int const& Snake::getScore()
+{
+  return score;
+}
+
+Position Snake::getNextStep()
+{
+  Position nextStep {body[0]};
+  switch (direction)
+  {
+    case Direction::Up:
+      nextStep.y--;
+    break;
+
+    case Direction::Down:
+      nextStep.y++;
+    break;
+
+    case Direction::Left:
+      nextStep.x--;
+    break;
+
+    case Direction::Right:
+      nextStep.x++;
+    break;
+  }
+  return nextStep;
+}
+
+void Snake::moveOneStep(bool grow)
+{
+  Position nextStep {Snake::getNextStep()};
+  Position lastStep {body[body.size()-1]};
+  if (grow)
+  {
+    body.push_back(lastStep);
+  }
+  Position oldPos {body[0]};
+  Position nextPos {body[0]};
+  for (int i{0}; i < body.size(); i++)
+  {
+    oldPos = body[i];
+    if (i == 0)
+    {
+      body[i] = nextStep;
+      nextPos = oldPos;
+    } else
+    {
+      oldPos = body[i];
+      body[i] = nextPos;
+      nextPos = oldPos;
+      lastStep = oldPos;
+    }
+  }
+}
+
+void Snake::setDirection(Direction new_direction)
+{
+  direction = new_direction;
+}
+
+

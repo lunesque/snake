@@ -1,5 +1,5 @@
 .cache
 build
 .vscode
-.DStore
-*/.DStore
+.DS_Store
+*/.DS_Store
