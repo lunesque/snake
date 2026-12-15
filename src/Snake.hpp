@@ -11,6 +11,8 @@ enum Direction {
 
 struct Snake {
 // private:
+  Position initialPosition {};
+  unsigned int initialSize {3};
   std::vector<Position> body {};
   unsigned int score {0};
   Direction direction {Direction::Up};
@@ -27,4 +29,5 @@ struct Snake {
   void incScore();
   void moveOneStep(bool grow = false);
   void setDirection(Direction new_direction);
+  void reset();
 };

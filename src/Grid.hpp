@@ -13,7 +13,8 @@ public:
   
   int getWidth();
   int getHeight();
-  bool isInsideGrid(Position pos);
+  bool isWall(Position pos);
+
 
   void draw(Snake snake, Position food);
   void redraw(Snake snake, Position food);

@@ -2,7 +2,7 @@
 #include "Snake.hpp"
 
 Snake::Snake(Position pos, unsigned int size)
-  : body {pos}
+  : initialPosition {pos}, initialSize {size}, body {pos}
 {
   for (int i {1}; i < size; ++i)
   {
@@ -53,10 +53,7 @@ void Snake::moveOneStep(bool grow)
 {
   Position nextStep {Snake::getNextStep()};
   Position lastStep {body[body.size()-1]};
-  if (grow)
-  {
-    body.push_back(lastStep);
-  }
+
   Position oldPos {body[0]};
   Position nextPos {body[0]};
   for (int i{0}; i < body.size(); i++)
@@ -74,6 +71,10 @@ void Snake::moveOneStep(bool grow)
       lastStep = oldPos;
     }
   }
+  if (grow)
+  {
+    body.push_back(lastStep);
+  }
 }
 
 void Snake::setDirection(Direction new_direction)
@@ -81,4 +82,13 @@ void Snake::setDirection(Direction new_direction)
   direction = new_direction;
 }
 
-
+void Snake::reset()
+{
+  body[0] = initialPosition;
+  direction = Direction::Up;
+  for (int i {1}; i < initialSize; ++i)
+  {
+    Position new_pos {initialPosition.x, initialPosition.y + i};
+    body[i] = new_pos;
+  }
+}
