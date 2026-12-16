@@ -79,6 +79,12 @@ void Snake::moveOneStep(bool grow)
 
 void Snake::setDirection(Direction new_direction)
 {
+  if (
+    (direction == Direction::Up && new_direction != Direction::Down)
+    || (direction == Direction::Down && new_direction != Direction::Up)
+    || (direction == Direction::Left && new_direction != Direction::Right)
+    || (direction == Direction::Right && new_direction != Direction::Left)
+  )
   direction = new_direction;
 }
 
@@ -86,6 +92,7 @@ void Snake::reset()
 {
   body[0] = initialPosition;
   direction = Direction::Up;
+  score = 0;
   for (int i {1}; i < initialSize; ++i)
   {
     Position new_pos {initialPosition.x, initialPosition.y + i};

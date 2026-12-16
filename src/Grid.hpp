@@ -2,21 +2,14 @@
 #include "Position.hpp"
 #include "Snake.hpp"
 
-class Grid 
+struct Grid 
 {
-private:
   int width {};
   int height {};
 
-public:
   Grid(int width, int height);
   
-  int getWidth();
-  int getHeight();
   bool isWall(Position pos);
-
-
   void draw(Snake snake, Position food);
-  void redraw(Snake snake, Position food);
   Position spawnFood();
 };
