@@ -62,17 +62,16 @@ void Snake::moveOneStep(bool grow)
     if (i == 0)
     {
       body[i] = nextStep;
-      nextPos = oldPos;
     } else
     {
-      oldPos = body[i];
       body[i] = nextPos;
       nextPos = oldPos;
-      lastStep = oldPos;
+      lastStep = oldPos; // save position of last snake segment before move  
     }
   }
   if (grow)
   {
+    // add a segment to the end of snake using saved position
     body.push_back(lastStep);
   }
 }

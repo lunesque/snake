@@ -1,15 +1,18 @@
 #pragma once
 #include "Position.hpp"
 #include "Snake.hpp"
+#include <vector>
+#include <string>
 
 struct Grid 
 {
-  int width {};
-  int height {};
+  int width {10};
+  int height {10};
+  std::vector<char> blocks {};
 
-  Grid(int width, int height);
+  Grid(int width, int height, std::string map = "");
   
   bool isWall(Position pos);
   void draw(Snake snake, Position food);
-  Position spawnFood();
+  Position spawnFood(Snake snake);
 };

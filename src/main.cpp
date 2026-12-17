@@ -12,8 +12,114 @@
 enum GameState 
 {
   Menu,
+  Difficulty,
   Start,
   End
+};
+
+std::vector<std::string> smallMap 
+{
+  "",
+  "####################"
+  "#                  #"
+  "#                  #"
+  "#           ####   #"
+  "#                  #"
+  "#                  #"
+  "#    ####          #"
+  "#                  #"
+  "#                  #"
+  "####################",
+  "####################"
+  "#                  #"
+  "#    #      ####   #"
+  "#    #         #   #"
+  "#              #   #"
+  "#    #             #"
+  "#    #             #"
+  "#    ####    ###   #"
+  "#                  #"
+  "####################"
+};
+
+std::vector<std::string> mediumMap 
+{
+  "",
+  "#########################"
+  "#                       #"
+  "#         ######        #"
+  "#                       #"
+  "#    #                  #"
+  "#    #         #####    #"
+  "#    #                  #"
+  "#                       #"
+  "#                  #    #"
+  "#    #####         #    #"
+  "#                  #    #"
+  "#                       #"
+  "#         ######        #"
+  "#                       #"
+  "#########################",
+  "#########################"
+  "#                       #"
+  "#         ######        #"
+  "#         #    #        #"
+  "#  ###                  #"
+  "#    #         #####    #"
+  "#    #         #        #"
+  "#              #        #"
+  "#                  #    #"
+  "#    #######       #    #"
+  "#      #           #### #"
+  "#      #                #"
+  "#         ######        #"
+  "#                       #"
+  "#########################"
+};
+
+std::vector<std::string> bigMap 
+{
+  "",
+  "##############################"
+  "#                            #"
+  "#    ######             #    #"
+  "#    #                  #    #"
+  "#    #                  #    #"
+  "#    #             ######    #"
+  "#                            #"
+  "#                            #"
+  "#          #       #         #"
+  "#          #       #         #"
+  "#          #       #         #"
+  "#                            #"
+  "#                            #"
+  "#           #######          #"
+  "#              #             #"
+  "#              #             #"
+  "#    ###       #      ###    #"
+  "#                            #"
+  "#                            #"
+  "##############################",  
+  "##############################"
+  "#                            #"
+  "#    ######             ######"
+  "#    #                  #    #"
+  "#    #                  #    #"
+  "######             ######    #"
+  "#                            #"
+  "#          #                 #"
+  "#          #       #         #"
+  "#      #####       ######    #"
+  "#          #       #         #"
+  "#                  #         #"
+  "#                            #"
+  "#           ##################"
+  "#              #             #"
+  "#              #             #"
+  "#    #####     #      ####   #"
+  "#    #                       #"
+  "#    #                       #"
+  "##############################"
 };
 
 int main() {
@@ -29,20 +135,16 @@ int main() {
   bool paused {false};
   GameState myGame {GameState::Menu};
   int mode {1};
+  int difficulty {1};
 
   int width {20};
   int height {10};
+  std::vector<std::string> map {""};
 
   Grid myGrid (width, height);
   Position myStartingPosition {width/2, height/2};
   Snake mySnake {myStartingPosition, 3};
-
-  Position food {myGrid.spawnFood()};
-  // if food in body, spawn new food
-  while (std::find(mySnake.getBody().begin(), mySnake.getBody().end(), food) != mySnake.getBody().end())
-  {
-    food = myGrid.spawnFood();
-  }
+  Position food {myGrid.spawnFood(mySnake)};
 
   while (running) {
     // Efface l'écran et replace le curseur en haut à gauche
@@ -74,9 +176,12 @@ int main() {
           if (myGame == GameState::Start)
           {
             mySnake.setDirection(Direction::Up);
-          } else // if in starting menu, up key scrolls through options
+          } else if (myGame == GameState::Menu) // if in starting menu, up key scrolls through options
           {
             mode > 1 ? mode-- : mode = 3;
+          } else if (myGame == GameState::Difficulty)
+          {
+            difficulty > 1 ? difficulty-- : difficulty = 3;
           }
           break;
 
@@ -84,9 +189,12 @@ int main() {
           if (myGame == GameState::Start)
           {
             mySnake.setDirection(Direction::Down);
-          } else 
+          } else if (myGame == GameState::Menu)
           {
             mode < 3 ? mode++ : mode = 1;
+          } else if (myGame == GameState::Difficulty)
+          {
+            difficulty < 3 ? difficulty++ : difficulty = 1;
           }
           break;
 
@@ -98,21 +206,26 @@ int main() {
               case 1:
                 width = 20;
                 height = 10;
+                map = smallMap;
                 break;
               case 2:
                 width = 25;
                 height = 15;
+                map = mediumMap;
                 break;
               case 3:
                 width = 30;
                 height = 20;
+                map = bigMap;
                 break;
             }
-            myGrid = Grid(width, height);
-            myStartingPosition = Position(width/2, height/2);
+            myGame = GameState::Difficulty;
+          } else if (myGame == GameState::Difficulty) 
+          {
+            myGrid = Grid(width, height, map[difficulty-1]);
+            myStartingPosition = Position{width/2, height/2};
             mySnake = Snake(myStartingPosition, 3);
-
-            food = Position(myGrid.spawnFood());
+            food = myGrid.spawnFood(mySnake);
             myGame = GameState::Start;
           } else if (myGame == GameState::End) 
           {
@@ -125,6 +238,7 @@ int main() {
 
     switch (myGame)
     {
+      // Starting menu - board size selection
       case GameState::Menu:
       {
         std::cout << "Welcome to SNAKE\n";
@@ -134,12 +248,22 @@ int main() {
         std::cout << (mode == 3 ? ">" : "") << "3. Large (30x20)\n";
         break;
       } 
+      // Difficulty selection
+      case GameState::Difficulty:
+      {
+        std::cout << "Choose a difficulty :\n";
+        std::cout << (difficulty == 1 ? ">" : "") << "Easy (no interior walls)\n";
+        std::cout << (difficulty == 2 ? ">" : "") << "Medium (with sparse interior walls)\n";
+        std::cout << (difficulty == 3 ? ">" : "") << "Hard (with complex interior walls)\n";
+        break;
+      } 
+      // Game screen
       case GameState::Start:
       {
         std::cout << "Press SPACE to pause/unpause, ESC to quit\n";
-
         std::cout << "Current score : " << mySnake.score << "\n";
         if (paused) std::cout << "Game paused ||\n";
+
         myGrid.draw(mySnake, food);
 
         Position nextStep {mySnake.getNextStep()};
@@ -147,8 +271,9 @@ int main() {
         {
           mySnake.score++;
           mySnake.moveOneStep(true); // optional param grow = true
-          food = myGrid.spawnFood();
+          food = myGrid.spawnFood(mySnake);
         }
+        // if next step is a wall or is a part of the snake's body (crashing into itself)
         else if (myGrid.isWall(nextStep) || std::find(mySnake.getBody().begin(), mySnake.getBody().end(), nextStep) != mySnake.getBody().end())
         {
           myGame = GameState::End;
@@ -157,6 +282,7 @@ int main() {
         if (!paused) mySnake.moveOneStep();
         break;
       }
+      // End screen
       case GameState::End:
       {
         std::cout << "You lost\n";

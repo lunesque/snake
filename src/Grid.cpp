@@ -3,55 +3,78 @@
 #include <algorithm>
 #include <ctime>
 
-Grid::Grid(int width, int height) : width {width}, height {height}
-{}
+Grid::Grid(int width, int height, std::string map) : width {width}, height {height}
+{
+  if (map == "")
+  {
+    blocks = std::vector<char>(width*height,' ');
+    for (int i{0}; i < width*height; i++)
+    {
+      if (i%width == 0 || i%width == width-1 ||  i/width == 0 || i/width == height - 1)
+      {
+        blocks[i] = '#';
+      }    
+      else blocks[i] = ' ';
+    }
+  } else 
+  {
+    blocks = std::vector<char>(width*height,' ');
+    for (int i {0}; i < width*height; i++)
+    {
+      blocks[i] = map[i];
+    }
+  }
+}
 
 bool Grid::isWall(Position pos)
 {
-  if (pos.y > 0 && pos.y < height + 1 && pos.x > 0 && pos.x < width + 1) 
+  int i {pos.y*width + pos.x};
+  if (blocks[i] == '#') 
   {
-    return false;
+    return true;
   }
   else 
   {
-    return true;
+    return false;
   }
 }
 
 void Grid::draw(Snake snake, Position food)
 {
-  for (int y {0}; y < height + 2; y++)
+  for (int i {0}; i<width*height; i++)
   {
-    for (int x {0}; x < width + 2; x++)
+    Position currentPos {i%width, i/width};
+    if (blocks[i] == '#')
     {
-      Position currentPos {x,y};
-      if (isWall(currentPos))
+      std::cout << blocks[i];
+      if (i % width == width-1) 
+        std::cout << '\n';
+    } else 
+    {
+      if (std::find(snake.getBody().begin(), snake.getBody().end(), currentPos) != snake.getBody().end())
       {
-        std::cout << "#";
-      }
-      else 
+        if (currentPos == snake.getHead()) std::cout << "O";
+        else std::cout << "o";
+      } else if (currentPos == food)
       {
-        if (std::find(snake.getBody().begin(), snake.getBody().end(), currentPos) != snake.getBody().end())
-        {
-          if (currentPos == snake.getHead()) std::cout << "O";
-          else std::cout << "o";
-        }
-        else if (currentPos == food)
-        {
-          std::cout << ".";
-        }
-        else std::cout << " ";
+        std::cout << ".";
       }
+      else std::cout << blocks[i];
     }
-    std::cout << "\n";
   }
 };
 
-Position Grid::spawnFood()
+Position Grid::spawnFood(Snake snake)
 {
-  // num = rand() % (max - min + 1) + min;
   std::srand(std::time(nullptr));
-  int randX = rand() % (width) + 1;
-  int randY = rand() % (height) + 1;
-  return Position {randX, randY};
+  int random_int {std::rand() % (width*height)};
+  Position food {random_int%width, random_int/width};
+  while (
+    blocks[random_int] == '#'
+    || std::find(snake.getBody().begin(), snake.getBody().end(), food) != snake.getBody().end())
+  {
+    random_int = std::rand() % (width*height);
+    food = Position{random_int%width, random_int/width};
+  }
+  return food;
 }
